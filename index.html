@@ -27,19 +27,6 @@
         user-select: none;
         -webkit-user-select: none;
       }
-      .start-splash {
-        position: fixed;
-        inset: 0;
-        background: #000;
-        z-index: 200;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        color: rgba(255, 255, 255, 0.7);
-        font-size: 18px;
-        letter-spacing: 0.5px;
-        transition: opacity 0.5s ease, visibility 0.5s ease;
-      }
       .boot-screen {
         position: absolute;
         top: 0;
@@ -68,6 +55,22 @@
         height: 100%;
         display: none;
         background: url("https://i.sstatic.net/lubGc.jpg") center/cover;
+      }
+      .desktop-area {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+      .selection-rect {
+        position: absolute;
+        background: rgba(0, 120, 215, 0.3);
+        border: 1px solid #0078d7;
+        pointer-events: none;
+        z-index: 1000;
+        display: none;
       }
       .blur-overlay {
         position: absolute;
@@ -280,20 +283,367 @@
           gap: 10px;
         }
       }
+
+      /* ========== Desktop & Taskbar Styles ========== */
+      .desktop-taskbar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 40px;
+        background-color: #141414;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 0;
+        gap: 0;
+      }
+      .start-button {
+        background: none;
+        border: none;
+        height: 100%;
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        margin: 0;
+        transition: background 0.2s;
+      }
+      .start-button:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .start-icon-img {
+        width: 20px;
+        height: 20px;
+        filter: brightness(0) invert(1);
+        display: block;
+      }
+      /* Search bar wrapper – ensures icon is visible and flipped */
+      .search-wrapper {
+        position: relative;
+        height: 40px;
+        margin-left: 0;
+        display: flex;
+        align-items: center;
+      }
+      .taskbar-search {
+        height: 40px;
+        width: 180px;
+        background-color: #f0f0f0;
+        border: none;
+        border-radius: 0;
+        color: #000000;
+        padding: 0 8px 0 32px;
+        font-size: 13px;
+        font-family: "Segoe UI", sans-serif;
+        outline: none;
+      }
+      .search-icon {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%) scaleX(-1);
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23555555'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+        background-size: cover;
+      }
+      .taskbar-search:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 1px #0078d7;
+      }
+      .taskbar-search::placeholder {
+        color: #6b6b6b;
+      }
+
+      .taskbar-clock-container {
+        margin-left: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        padding: 0 12px;
+        text-align: center;
+      }
+      .taskbar-time, .taskbar-date {
+        color: white;
+        font-family: "Segoe UI", sans-serif;
+        line-height: 1.2;
+      }
+      .taskbar-time { font-size: 12px; }
+      .taskbar-date { font-size: 10px; opacity: 0.8; }
+
+      @media (max-width: 768px) {
+        .desktop-taskbar { height: 44px; }
+        .start-icon-img { width: 22px; height: 22px; }
+        .search-wrapper { height: 44px; }
+        .taskbar-search { width: 140px; height: 44px; }
+        .taskbar-time { font-size: 11px; }
+        .taskbar-date { font-size: 9px; }
+      }
+      @media (max-width: 480px) {
+        .desktop-taskbar { height: 48px; }
+        .taskbar-search { width: 110px; height: 48px; }
+        .search-wrapper { height: 48px; }
+      }
+
+      /* ========== Start Menu ========== */
+      .start-menu {
+        position: fixed;
+        bottom: 40px; /* taskbar height */
+        left: 0;
+        width: 700px;
+        height: 640px;
+        background: rgba(22, 22, 22, 0.97);
+        backdrop-filter: blur(20px);
+        z-index: 1100;
+        display: flex;
+        flex-direction: row;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        overflow: hidden;
+        font-family: "Segoe UI", sans-serif;
+      }
+      /* Icon rail (48px): hamburger up top, account/docs/pics/settings/power stacked at bottom */
+      .start-left-rail {
+        width: 48px;
+        flex-shrink: 0;
+        background: rgba(15, 15, 15, 0.95);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0 16px;
+      }
+      .rail-hamburger {
+        width: 20px;
+        height: 20px;
+        filter: invert(1);
+        opacity: 0.85;
+      }
+      .rail-icons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+      }
+      .left-rail-icon {
+        width: 20px;
+        height: 20px;
+        filter: invert(1);
+        opacity: 0.8;
+        transition: opacity 0.2s;
+      }
+      .left-rail-icon:hover {
+        opacity: 1;
+      }
+      /* Alphabetized app list */
+      .start-apps-list {
+        width: 260px;
+        flex-shrink: 0;
+        background: rgba(32, 32, 32, 0.95);
+        padding: 8px 0;
+        overflow-y: auto;
+      }
+      .apps-list-letter {
+        padding: 10px 16px 4px;
+        color: rgba(255,255,255,0.55);
+        font-size: 12px;
+      }
+      .apps-list-item {
+        padding: 6px 16px;
+        color: white;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: background 0.1s;
+      }
+      .apps-list-item:hover {
+        background: rgba(255,255,255,0.1);
+      }
+      .apps-list-item img {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        object-fit: contain;
+      }
+      .apps-list-item span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .apps-list-item.has-children::after {
+        content: "";
+        margin-left: auto;
+        border: solid rgba(255,255,255,0.5);
+        border-width: 0 1px 1px 0;
+        padding: 2px;
+        transform: rotate(-45deg);
+        flex-shrink: 0;
+      }
+      /* Tile area, grouped into named sections */
+      .start-tile-area {
+        flex: 1;
+        background: rgba(24, 24, 24, 0.95);
+        padding: 20px;
+        overflow-y: auto;
+      }
+      .tile-group {
+        margin-bottom: 20px;
+      }
+      .tile-group-title {
+        color: rgba(255,255,255,0.6);
+        font-size: 12px;
+        margin-bottom: 8px;
+      }
+      .tile-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+      .tile {
+        background: #2b2b2b;
+        aspect-ratio: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: white;
+        font-size: 10px;
+        text-align: center;
+        padding: 6px;
+        line-height: 1.2;
+        transition: transform 0.1s, background 0.1s;
+        overflow: hidden;
+      }
+      .tile:hover {
+        background: #3a3a3a;
+      }
+      .tile.tile-wide {
+        grid-column: span 2;
+      }
+      .tile img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+      }
+      /* Responsive Start Menu for smaller screens */
+      @media (max-width: 760px) {
+        .start-menu {
+          width: 100%;
+          left: 0;
+          right: 0;
+        }
+        .start-tile-area {
+          width: auto;
+          flex: 1;
+        }
+        .start-apps-list {
+          width: 220px;
+        }
+      }
+      @media (max-width: 550px) {
+        .start-menu {
+          bottom: 48px;
+          height: 70vh;
+        }
+        .start-apps-list {
+          display: none;
+        }
+        .tile-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      /* ========== Desktop & Taskbar Context Menus (unchanged, but ensure they don't conflict) ========== */
+      .context-menu {
+        position: fixed;
+        background: #f0f0f0;
+        border: 1px solid #cccccc;
+        border-radius: 0px;
+        width: 220px;
+        z-index: 2000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        font-family: "Segoe UI", sans-serif;
+        font-size: 13px;
+        padding: 4px 0;
+        color: #1e1e1e;
+      }
+      .context-menu-item {
+        padding: 6px 16px;
+        color: #1e1e1e;
+        cursor: default;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: background 0.1s ease;
+      }
+      .context-menu-item:hover {
+        background: #ffffff;
+      }
+      .context-menu-sep {
+        height: 1px;
+        background: #cccccc;
+        width: 90%;
+        margin: 6px auto;
+      }
+      .context-menu-submenu::after {
+        content: "▶";
+        font-size: 10px;
+        color: #6b6b6b;
+      }
+
+      .taskbar-context-menu {
+        position: fixed;
+        background: #1e1e1e;
+        border: 1px solid #3b3b3b;
+        border-radius: 0px;
+        width: 280px;
+        z-index: 2000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        font-family: "Segoe UI", sans-serif;
+        font-size: 13px;
+        padding: 4px 0;
+        color: #ffffff;
+      }
+      .taskbar-context-menu-item {
+        padding: 6px 16px;
+        color: #ffffff;
+        cursor: default;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: background 0.1s ease;
+      }
+      .taskbar-context-menu-item:hover {
+        background: #2c2c2c;
+      }
+      .taskbar-context-menu-sep {
+        height: 1px;
+        background: #3b3b3b;
+        width: 90%;
+        margin: 6px auto;
+      }
     </style>
   </head>
   <body>
-    <div class="start-splash" id="startSplash">Click anywhere to boot...</div>
     <div class="boot-screen" id="bootScreen">
       <img class="boot-gif" src="https://upload.wikimedia.org/wikipedia/commons/4/41/Bootanimation_von_Windows_10_%28beschnitten%29.gif" draggable="false"/>
     </div>
     <div class="win-container" id="winContainer">
+      <div class="desktop-area" id="desktopArea"></div>
+      <div class="selection-rect" id="selectionRect"></div>
       <div class="blur-overlay" id="blurOverlay"></div>
       <div class="login-screen" id="loginScreen">
         <div class="avatar"></div>
         <div class="username">Guest</div>
         <div class="password-container" id="passwordContainer">
-          <input type="password" style="cursor: default" class="password-input" placeholder="Password" id="passwordInput"/>
+          <input type="password" class="password-input" placeholder="Password" id="passwordInput"/>
           <button class="submit-arrow" id="submitArrow">&#10140;</button>
         </div>
         <a class="forgot-password-link" id="forgotPasswordLink">Forgot password?</a>
@@ -318,7 +668,7 @@
       </div>
     </div>
     <script>
-      const startSplash = document.getElementById("startSplash");
+      // ---------- Existing boot/lock/login logic ----------
       const bootScreen = document.getElementById("bootScreen");
       const winContainer = document.getElementById("winContainer");
       const lockScreen = document.getElementById("lockScreen");
@@ -334,39 +684,27 @@
       let currentY = 0;
       const unlockThreshold = 0.25;
       const CORRECT_PASSWORD = "asdfghjkl;'\\";
-      function requestFullscreen() {
-        const docEl = document.documentElement;
-        if (!document.fullscreenElement) {
-          if (docEl.requestFullscreen) {
-            docEl.requestFullscreen().catch(() => {});
-          } else if (docEl.webkitRequestFullscreen) {
-            docEl.webkitRequestFullscreen().catch(() => {});
-          }
-        }
-      }
-      startSplash.addEventListener("pointerdown", (e) => {
-        requestFullscreen();
-        startSplash.style.opacity = "0";
-        setTimeout(() => {
-          startSplash.style.visibility = "hidden";
-        }, 500);
-        setTimeout(() => {
-          bootScreen.style.opacity = "0";
-        }, 10000);
+
+      let desktopInitialized = false;
+      let desktopTimeout = null;
+      let desktopArea = null;
+
+      function beginBoot() {
+        setTimeout(() => bootScreen.style.opacity = "0", 10000);
         setTimeout(() => {
           bootScreen.style.display = "none";
           winContainer.style.display = "block";
           updateClock();
         }, 13000);
-      });
+      }
+      beginBoot();
       function updateClock() {
         const timeEl = document.getElementById("timeDisplay");
         const dateEl = document.getElementById("dateDisplay");
         if (!timeEl || !dateEl) return;
         const now = new Date();
-        timeEl.textContent = `${now.getHours()}:${now.getMinutes().toString().padStart(2, "0")}`;
-        const options = { weekday: "long", month: "long", day: "numeric" };
-        dateEl.textContent = now.toLocaleDateString("en-US", options);
+        timeEl.textContent = `${now.getHours()}:${now.getMinutes().toString().padStart(2,"0")}`;
+        dateEl.textContent = now.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" });
       }
       setInterval(updateClock, 1000);
 
@@ -378,8 +716,7 @@
       }
       function dragMove(e) {
         if (!isDragging) return;
-        const clientY =
-          e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+        const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
         currentY = Math.min(0, clientY - startY);
         lockScreen.style.transform = `translateY(${currentY}px)`;
       }
@@ -388,19 +725,18 @@
         isDragging = false;
         const progress = Math.abs(currentY) / window.innerHeight;
         if (progress >= unlockThreshold) {
-          lockScreen.style.transition =
-            "transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1)";
-          lockScreen.style.transform = `translateY(-100%)`;
+          lockScreen.style.transition = "transform 0.55s cubic-bezier(0.25,0.1,0.25,1)";
+          lockScreen.style.transform = "translateY(-100%)";
           setTimeout(() => {
-            blurOverlay.style.backdropFilter = `blur(25px)`;
-            blurOverlay.style.webkitBackdropFilter = `blur(25px)`;
+            blurOverlay.style.backdropFilter = "blur(25px)";
+            blurOverlay.style.webkitBackdropFilter = "blur(25px)";
             loginScreen.style.opacity = "1";
             loginScreen.style.pointerEvents = "auto";
             passwordInput.focus();
           }, 200);
         } else {
           lockScreen.style.transition = "transform 0.4s ease";
-          lockScreen.style.transform = `translateY(0)`;
+          lockScreen.style.transform = "translateY(0)";
         }
         currentY = 0;
       }
@@ -411,27 +747,439 @@
       window.addEventListener("touchmove", dragMove, { passive: true });
       window.addEventListener("touchend", dragEnd);
       document.addEventListener("touchmove", (e) => {
-        if (e.target.id === "lockScreen" || e.target.closest("#lockScreen")) return;
+        if (e.target.closest("#lockScreen") || e.target.closest(".start-menu")) return;
         e.preventDefault();
       }, { passive: false });
       document.addEventListener("keydown", (e) => {
-        if (
-          (e.key === " " || e.key === "Enter") &&
-          loginScreen.style.opacity !== "1"
-        ) {
+        if ((e.key === " " || e.key === "Enter") && loginScreen.style.opacity !== "1") {
           e.preventDefault();
-          lockScreen.style.transition =
-            "transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1)";
-          lockScreen.style.transform = `translateY(-100%)`;
+          lockScreen.style.transition = "transform 0.55s cubic-bezier(0.25,0.1,0.25,1)";
+          lockScreen.style.transform = "translateY(-100%)";
           setTimeout(() => {
-            blurOverlay.style.backdropFilter = `blur(25px)`;
-            blurOverlay.style.webkitBackdropFilter = `blur(25px)`;
+            blurOverlay.style.backdropFilter = "blur(25px)";
+            blurOverlay.style.webkitBackdropFilter = "blur(25px)";
             loginScreen.style.opacity = "1";
             loginScreen.style.pointerEvents = "auto";
             passwordInput.focus();
           }, 200);
         }
       });
+
+      // ---------- Desktop drag‑to‑select (mouse + touch) ----------
+      let selectionActive = false;
+      let selectionStartX = 0, selectionStartY = 0;
+      const selectionRect = document.getElementById("selectionRect");
+
+      function startSelection(x, y) {
+        selectionActive = true;
+        selectionStartX = x;
+        selectionStartY = y;
+        selectionRect.style.display = "block";
+        selectionRect.style.left = x + "px";
+        selectionRect.style.top = y + "px";
+        selectionRect.style.width = "0px";
+        selectionRect.style.height = "0px";
+      }
+      function updateSelection(x, y) {
+        if (!selectionActive) return;
+        const left = Math.min(selectionStartX, x);
+        const top = Math.min(selectionStartY, y);
+        const width = Math.abs(x - selectionStartX);
+        const height = Math.abs(y - selectionStartY);
+        selectionRect.style.left = left + "px";
+        selectionRect.style.top = top + "px";
+        selectionRect.style.width = width + "px";
+        selectionRect.style.height = height + "px";
+      }
+      function endSelection() {
+        selectionActive = false;
+        selectionRect.style.display = "none";
+      }
+
+      function initDesktopDragSelect() {
+        if (!desktopArea) return;
+        desktopArea.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          startSelection(e.clientX, e.clientY);
+          e.preventDefault();
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!selectionActive) return;
+          updateSelection(e.clientX, e.clientY);
+        });
+        window.addEventListener("mouseup", endSelection);
+        desktopArea.addEventListener("touchstart", (e) => {
+          const touch = e.touches[0];
+          startSelection(touch.clientX, touch.clientY);
+          e.preventDefault();
+        });
+        window.addEventListener("touchmove", (e) => {
+          if (!selectionActive) return;
+          const touch = e.touches[0];
+          updateSelection(touch.clientX, touch.clientY);
+          e.preventDefault();
+        });
+        window.addEventListener("touchend", endSelection);
+      }
+
+      // ---------- Global menu management (context menus + start menu) ----------
+      let currentDesktopMenu = null;
+      let currentTaskbarMenu = null;
+      let currentStartMenu = null;
+
+      function closeAllMenus() {
+        if (currentDesktopMenu) {
+          currentDesktopMenu.remove();
+          currentDesktopMenu = null;
+        }
+        if (currentTaskbarMenu) {
+          currentTaskbarMenu.remove();
+          currentTaskbarMenu = null;
+        }
+        if (currentStartMenu) {
+          currentStartMenu.remove();
+          currentStartMenu = null;
+        }
+      }
+
+      // ---------- Start Menu ----------
+      function toggleStartMenu() {
+        if (currentStartMenu) {
+          closeAllMenus();
+          return;
+        }
+        closeAllMenus(); // also close any context menus
+        const menu = document.createElement("div");
+        menu.className = "start-menu";
+        menu.innerHTML = `
+          <div class="start-left-rail">
+            <img class="rail-hamburger" src="https://img.icons8.com/ios-filled/50/menu--v1.png" alt="menu" title="Expand">
+            <div class="rail-icons">
+              <img class="left-rail-icon" src="https://img.icons8.com/ios-filled/50/user-male-circle.png" alt="account" title="Account">
+              <img class="left-rail-icon" src="https://img.icons8.com/ios-filled/50/file.png" alt="documents" title="Documents">
+              <img class="left-rail-icon" src="https://img.icons8.com/ios-filled/50/pictures-folder.png" alt="pictures" title="Pictures">
+              <img class="left-rail-icon" src="https://img.icons8.com/ios-filled/50/settings.png" alt="settings" title="Settings">
+              <img class="left-rail-icon" src="https://img.icons8.com/ios-filled/50/shutdown.png" alt="power" title="Power">
+            </div>
+          </div>
+          <div class="start-apps-list">
+            <div class="apps-list-letter">A</div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/alarm-clock--v1.png">   <span>Alarms &amp; Clock</span></div>
+            <div class="apps-list-letter">C</div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/calculator--v1.png"><span>Calculator</span></div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/calendar--v1.png"><span>Calendar</span></div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/camera--v1.png"><span>Camera</span></div>
+            <div class="apps-list-item has-children"><img src="https://img.icons8.com/color/48/console.png"><span>Command Prompt</span></div>
+            <div class="apps-list-letter">M</div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/new-post.png"><span>Mail</span></div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/microsoft-edge-2019.png"><span>Microsoft Edge</span></div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/microsoft-store.png"><span>Microsoft Store</span></div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/movies.png"><span>Movies &amp; TV</span></div>
+            <div class="apps-list-letter">N</div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/notepad.png"><span>Notepad</span></div>
+            <div class="apps-list-letter">P</div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/paint-palette.png"><span>Paint</span></div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/gallery.png"><span>Photos</span></div>
+            <div class="apps-list-letter">S</div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/settings.png"><span>Settings</span></div>
+            <div class="apps-list-letter">W</div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/fluency/48/console.png"><span>Windows Terminal</span></div>
+            <div class="apps-list-item"><img src="https://img.icons8.com/color/48/microsoft-word-2019.png"><span>WordPad</span></div>
+          </div>
+          <div class="start-tile-area">
+            <div class="tile-group">
+              <div class="tile-group-title">Productivity</div>
+              <div class="tile-grid">
+                <div class="tile tile-wide"><img src="https://img.icons8.com/color/48/office-365.png"><span>Microsoft 365</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/onenote-2019.png"><span>OneNote</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/new-post.png"><span>Mail</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/microsoft-edge-2019.png"><span>Microsoft Edge</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/ms-word.png"><span>Word</span></div>
+              </div>
+            </div>
+            <div class="tile-group">
+              <div class="tile-group-title">Explore</div>
+              <div class="tile-grid">
+                <div class="tile"><img src="https://img.icons8.com/color/48/microsoft-store.png"><span>Microsoft Store</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/movies.png"><span>Movies &amp; TV</span></div>
+              </div>
+            </div>
+            <div class="tile-group">
+              <div class="tile-grid">
+                <div class="tile"><img src="https://img.icons8.com/color/48/full-trash.png"><span>Recycle Bin</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/paint-palette.png"><span>Paint</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/calculator--v1.png"><span>Calculator</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/console.png"><span>Command Prompt</span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/circled-play.png"><span></span></div>
+                <div class="tile"><img src="https://img.icons8.com/color/48/camera--v1.png"><span>Camera</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(menu);
+        currentStartMenu = menu;
+
+        // Position: above taskbar, left-aligned
+        const taskbarHeight = 40;
+        menu.style.bottom = taskbarHeight + "px";
+        menu.style.left = "0px";
+
+        // Close when clicking outside
+        setTimeout(() => {
+          const clickOutside = (e) => {
+            if (!menu.contains(e.target) && !e.target.closest('.start-button')) {
+              closeAllMenus();
+              document.removeEventListener("click", clickOutside);
+            }
+          };
+          document.addEventListener("click", clickOutside);
+        }, 0);
+      }
+
+      // ---------- Desktop Context Menu (light theme) ----------
+      function showDesktopContextMenu(x, y) {
+        closeAllMenus();
+        const menu = document.createElement("div");
+        menu.className = "context-menu";
+        document.body.appendChild(menu);
+        const items = [
+          "View", "Sort by", "Refresh", null, "Paste", "Paste shortcut", null, "New", null, "Display settings", "Personalization"
+        ];
+        items.forEach(item => {
+          if (item === null) {
+            const sep = document.createElement("div");
+            sep.className = "context-menu-sep";
+            menu.appendChild(sep);
+            return;
+          }
+          const menuItem = document.createElement("div");
+          menuItem.className = "context-menu-item";
+          if (item === "Sort by" || item === "New") menuItem.classList.add("context-menu-submenu");
+          menuItem.textContent = item;
+          menuItem.addEventListener("click", (e) => {
+            e.stopPropagation();
+            alert(`${item} (placeholder)`);
+            closeAllMenus();
+          });
+          menu.appendChild(menuItem);
+        });
+        // Position
+        const menuWidth = menu.offsetWidth;
+        const menuHeight = menu.offsetHeight;
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        let left = x;
+        let top = y;
+        if (left + menuWidth > viewportWidth) left = viewportWidth - menuWidth - 5;
+        if (left < 5) left = 5;
+        if (top + menuHeight > viewportHeight - 40) top = viewportHeight - menuHeight - 40 - 5;
+        if (top < 5) top = 5;
+        menu.style.left = left + "px";
+        menu.style.top = top + "px";
+        currentDesktopMenu = menu;
+
+        setTimeout(() => {
+          const clickOutside = (e) => {
+            if (!menu.contains(e.target)) {
+              closeAllMenus();
+              document.removeEventListener("click", clickOutside);
+            }
+          };
+          document.addEventListener("click", clickOutside);
+        }, 0);
+      }
+
+      // ---------- Taskbar Context Menu (dark theme, English) ----------
+      function showTaskbarContextMenu(x, y) {
+        closeAllMenus();
+        const menu = document.createElement("div");
+        menu.className = "taskbar-context-menu";
+        document.body.appendChild(menu);
+        const items = [
+          "Toolbars",
+          "Search",
+          "News and interests",
+          null,
+          "Show Cortana button",
+          "Show Task View button",
+          "Show People on the taskbar",
+          "Show Windows Ink Workspace button",
+          "Show touch keyboard button",
+          null,
+          "Cascade windows",
+          "Stack windows",
+          "Show windows side by side",
+          "Show the desktop",
+          null,
+          "Task Manager",
+          null,
+          "Lock the taskbar",
+          "Taskbar settings"
+        ];
+        items.forEach(item => {
+          if (item === null) {
+            const sep = document.createElement("div");
+            sep.className = "taskbar-context-menu-sep";
+            menu.appendChild(sep);
+            return;
+          }
+          const menuItem = document.createElement("div");
+          menuItem.className = "taskbar-context-menu-item";
+          menuItem.textContent = item;
+          menuItem.addEventListener("click", (e) => {
+            e.stopPropagation();
+            alert(`${item} (placeholder)`);
+            closeAllMenus();
+          });
+          menu.appendChild(menuItem);
+        });
+        const menuWidth = menu.offsetWidth;
+        const menuHeight = menu.offsetHeight;
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        let left = x;
+        let top = y;
+        if (left + menuWidth > viewportWidth) left = viewportWidth - menuWidth - 5;
+        if (left < 5) left = 5;
+        if (top + menuHeight > viewportHeight - 40) top = viewportHeight - menuHeight - 40 - 5;
+        if (top < 5) top = 5;
+        menu.style.left = left + "px";
+        menu.style.top = top + "px";
+        currentTaskbarMenu = menu;
+
+        setTimeout(() => {
+          const clickOutside = (e) => {
+            if (!menu.contains(e.target)) {
+              closeAllMenus();
+              document.removeEventListener("click", clickOutside);
+            }
+          };
+          document.addEventListener("click", clickOutside);
+        }, 0);
+      }
+
+      // ---------- Right-click on desktop area ----------
+      function initDesktopContextMenu() {
+        if (!desktopArea) return;
+        desktopArea.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          showDesktopContextMenu(e.clientX, e.clientY);
+        });
+        let touchTimer = null;
+        desktopArea.addEventListener("touchstart", (e) => {
+          touchTimer = setTimeout(() => {
+            const touch = e.touches[0];
+            showDesktopContextMenu(touch.clientX, touch.clientY);
+            e.preventDefault();
+          }, 1000);
+        });
+        desktopArea.addEventListener("touchend", () => {
+          if (touchTimer) clearTimeout(touchTimer);
+        });
+        desktopArea.addEventListener("touchmove", () => {
+          if (touchTimer) clearTimeout(touchTimer);
+        });
+        desktopArea.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
+
+      // ---------- Right-click on taskbar ----------
+      function initTaskbarContextMenu() {
+        const taskbar = document.getElementById("desktopTaskbar");
+        if (!taskbar) return;
+        const showMenu = (e) => {
+          e.preventDefault();
+          showTaskbarContextMenu(e.clientX, e.clientY);
+        };
+        taskbar.addEventListener("contextmenu", showMenu);
+        let touchTimer = null;
+        taskbar.addEventListener("touchstart", (e) => {
+          touchTimer = setTimeout(() => {
+            const touch = e.touches[0];
+            showTaskbarContextMenu(touch.clientX, touch.clientY);
+            e.preventDefault();
+          }, 1000);
+        });
+        taskbar.addEventListener("touchend", () => {
+          if (touchTimer) clearTimeout(touchTimer);
+        });
+        taskbar.addEventListener("touchmove", () => {
+          if (touchTimer) clearTimeout(touchTimer);
+        });
+      }
+
+      // ---------- Desktop initialization ----------
+      function initDesktop() {
+        if (desktopInitialized) return;
+        desktopInitialized = true;
+
+        const elementsToRemove = [
+          lockScreen,
+          loginScreen,
+          blurOverlay,
+          document.getElementById("button"),
+          document.getElementById("butto"),
+          passwordContainer,
+          forgotPasswordLink
+        ];
+        elementsToRemove.forEach(el => el && el.remove());
+        if (welcomeMessage) welcomeMessage.style.display = "none";
+
+        winContainer.style.background = "url('https://wallpapercave.com/wp/wp5493583.jpg') center/cover";
+        winContainer.style.backgroundSize = "cover";
+
+        if (!desktopArea) desktopArea = document.getElementById("desktopArea");
+        desktopArea.style.zIndex = "10";
+        desktopArea.style.pointerEvents = "auto";
+
+        const taskbar = document.createElement("div");
+        taskbar.className = "desktop-taskbar";
+        taskbar.id = "desktopTaskbar";
+        taskbar.innerHTML = `
+          <button class="start-button" id="startButton">
+            <img class="start-icon-img" src="https://img.icons8.com/color/512/windows-10.png" alt="Start">
+          </button>
+          <div class="search-wrapper">
+            <div class="search-icon"></div>
+            <input type="text" class="taskbar-search" placeholder="Search" id="taskbarSearch">
+          </div>
+          <div class="taskbar-clock-container">
+            <div class="taskbar-time" id="taskbarTime"></div>
+            <div class="taskbar-date" id="taskbarDate"></div>
+          </div>
+        `;
+        document.body.appendChild(taskbar);
+
+        function updateTaskbarClock() {
+          const timeEl = document.getElementById("taskbarTime");
+          const dateEl = document.getElementById("taskbarDate");
+          if (timeEl && dateEl) {
+            const now = new Date();
+            timeEl.textContent = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+            const day = now.getDate().toString().padStart(2,'0');
+            const month = (now.getMonth()+1).toString().padStart(2,'0');
+            const year = now.getFullYear();
+            dateEl.textContent = `${day}.${month}.${year}`;
+          }
+        }
+        updateTaskbarClock();
+        setInterval(updateTaskbarClock, 1000);
+
+        const startBtn = document.getElementById("startButton");
+        if (startBtn) {
+          startBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleStartMenu();
+          });
+        }
+        document.getElementById("taskbarSearch")?.addEventListener("focus", () => {});
+
+        document.body.style.cursor = "auto";
+        initDesktopDragSelect();
+        initDesktopContextMenu();
+        initTaskbarContextMenu();
+      }
+
+      // ---------- Login handler ----------
       function handleLogin() {
         if (passwordInput.value === CORRECT_PASSWORD) {
           const firstButton = document.getElementById("button");
@@ -442,21 +1190,21 @@
           forgotPasswordLink.remove();
           welcomeMessage.style.display = "flex";
           document.body.style.cursor = "none";
+
+          if (desktopTimeout) clearTimeout(desktopTimeout);
+          desktopTimeout = setTimeout(() => {
+            initDesktop();
+          }, 17000);
         } else {
           passwordInput.style.borderColor = "red";
-          setTimeout(() => {
-            passwordInput.style.borderColor = "";
-          }, 500);
+          setTimeout(() => passwordInput.style.borderColor = "", 500);
           passwordInput.value = "";
           passwordInput.focus();
         }
       }
+
       submitArrow.addEventListener("click", handleLogin);
-      passwordInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          handleLogin();
-        }
-      });
+      passwordInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
     </script>
   </body>
 </html>
